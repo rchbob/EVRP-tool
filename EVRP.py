@@ -21,7 +21,7 @@ def get_logo_source():
 LOGO_SRC = get_logo_source()
 
 st.set_page_config(
-    page_title="EVRP — Cevital",
+    page_title="EVRP",
     page_icon=LOGO_SRC if LOGO_SRC is not None else "🦺",
     layout="wide",
 )
