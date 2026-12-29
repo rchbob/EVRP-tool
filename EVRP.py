@@ -21,7 +21,7 @@ def get_logo_source():
 LOGO_SRC = get_logo_source()
 
 st.set_page_config(
-    page_title="EVRP",
+    page_title="EVRP ",
     page_icon=LOGO_SRC if LOGO_SRC is not None else "🦺",
     layout="wide",
 )
@@ -86,15 +86,19 @@ TEXTS = {
         "chart_bubble_title": "Priorisation : Criticité (R) vs Travailleurs exposés",
         "chart_empty": "Ajoutez des risques pour afficher les graphiques et recommandations.",
         "reco_title": "Aide au choix des méthodes de prévention et de protection",
-        "reco_subtitle": "Recommandations générées selon la criticité (R), le nombre de travailleurs exposés et la nature du danger :",
+        "reco_subtitle": "Saisie manuelle des méthodes de prévention, mesures de protection et réévaluation (Nouvelle P, Nouvelle G, Nouvelle criticité) :",
         "reco_cols": {
             "ID": "ID",
             "Poste de travail": "Poste de travail",
             "Niveau": "Niveau",
             "Priorité": "Priorité d'action",
-            "Stratégie": "Méthode de prévention recommandée",
-            "Moyens": "Moyens EPC / EPI suggérés",
+            "Stratégie": "Méthode de prévention",
+            "Moyens": "Mesures de protection",
+            "NewP": "Nouvelle P",
+            "NewG": "Nouvelle G",
+            "NewR": "Nouvelle criticité",
         },
+        "save_reco_btn": "Enregistrer les méthodes et la nouvelle criticité",
         "history_title": "4. Historique des changements",
         "history_empty": "Aucun changement enregistré pour le moment.",
         "clear_history": "Vider l'historique",
@@ -165,15 +169,19 @@ TEXTS = {
         "chart_bubble_title": "Prioritization: Criticality (R) vs Exposed workers",
         "chart_empty": "Add risks to display charts and recommendations.",
         "reco_title": "Prevention & Protection Method Selection Guide",
-        "reco_subtitle": "Recommendations generated from criticality (R), number of exposed workers, and hazard type:",
+        "reco_subtitle": "Manual entry of prevention methods, protection measures, and reassessment (New P, New G, New criticality):",
         "reco_cols": {
             "ID": "ID",
             "Poste de travail": "Workstation",
             "Niveau": "Level",
             "Priorité": "Action priority",
-            "Stratégie": "Recommended prevention method",
-            "Moyens": "Suggested CPE / PPE",
+            "Stratégie": "Prevention method",
+            "Moyens": "Protection measures",
+            "NewP": "New P",
+            "NewG": "New G",
+            "NewR": "New criticality",
         },
+        "save_reco_btn": "Save methods and new criticality",
         "history_title": "4. Change history",
         "history_empty": "No changes recorded yet.",
         "clear_history": "Clear history",
@@ -244,15 +252,19 @@ TEXTS = {
         "chart_bubble_title": "تحديد الأولويات: الحرجية (R) مقابل العمال المعرضين",
         "chart_empty": "أضف مخاطر لعرض الرسوم البيانية والتوصيات.",
         "reco_title": "دليل المساعدة في اختيار طرق الوقاية والحماية",
-        "reco_subtitle": "توصيات مستخلصة حسب الحرجية (R) وعدد العمال المعرضين وطبيعة الخطر:",
+        "reco_subtitle": "إدخال يدوي لطرق الوقاية وإجراءات الحماية وإعادة التقييم (الاحتمال الجديد، الخطورة الجديدة، الحرجية الجديدة):",
         "reco_cols": {
             "ID": "المعرف",
             "Poste de travail": "منصب العمل",
             "Niveau": "المستوى",
             "Priorité": "أولوية التدخل",
-            "Stratégie": "طريقة الوقاية الموصى بها",
-            "Moyens": "وسائل الحماية المقترحة (جماعية/فردية)",
+            "Stratégie": "طريقة الوقاية",
+            "Moyens": "إجراءات الحماية",
+            "NewP": "الاحتمال الجديد (P)",
+            "NewG": "الخطورة الجديدة (G)",
+            "NewR": "الحرجية الجديدة",
         },
+        "save_reco_btn": "حفظ الطرق والحرجية الجديدة",
         "history_title": "4. سجل التغييرات",
         "history_empty": "لا توجد تغييرات مسجلة حالياً.",
         "clear_history": "مسح السجل",
@@ -304,6 +316,10 @@ def init_rows() -> list[dict]:
             "Risque": "Brûlure chimique cutanée ou oculaire",
             "G": 4,
             "P": 2,
+            "Prévention": "",
+            "Protection": "",
+            "New G": None,
+            "New P": None,
         },
         {
             "ID": "R-02",
@@ -313,6 +329,10 @@ def init_rows() -> list[dict]:
             "Risque": "Brûlure thermique grave",
             "G": 4,
             "P": 3,
+            "Prévention": "",
+            "Protection": "",
+            "New G": None,
+            "New P": None,
         },
         {
             "ID": "R-03",
@@ -322,6 +342,10 @@ def init_rows() -> list[dict]:
             "Risque": "Chute de plain-pied / Gêne respiratoire",
             "G": 2,
             "P": 4,
+            "Prévention": "",
+            "Protection": "",
+            "New G": None,
+            "New P": None,
         },
         {
             "ID": "R-04",
@@ -331,6 +355,10 @@ def init_rows() -> list[dict]:
             "Risque": "Surdité professionnelle / TMS",
             "G": 2,
             "P": 3,
+            "Prévention": "",
+            "Protection": "",
+            "New G": None,
+            "New P": None,
         },
         {
             "ID": "R-05",
@@ -340,6 +368,10 @@ def init_rows() -> list[dict]:
             "Risque": "Intoxication / Asphyxie",
             "G": 4,
             "P": 1,
+            "Prévention": "",
+            "Protection": "",
+            "New G": None,
+            "New P": None,
         },
     ]
 
@@ -371,10 +403,27 @@ def init_db() -> None:
                 danger TEXT NOT NULL,
                 risque TEXT NOT NULL,
                 g INTEGER NOT NULL,
-                p INTEGER NOT NULL
+                p INTEGER NOT NULL,
+                prevention TEXT DEFAULT '',
+                protection TEXT DEFAULT '',
+                new_g INTEGER,
+                new_p INTEGER
             )
             """
         )
+        existing_cols = {
+            row[1] for row in conn.execute("PRAGMA table_info(risks)").fetchall()
+        }
+        for col_sql in [
+            "ALTER TABLE risks ADD COLUMN prevention TEXT DEFAULT ''",
+            "ALTER TABLE risks ADD COLUMN protection TEXT DEFAULT ''",
+            "ALTER TABLE risks ADD COLUMN new_g INTEGER",
+            "ALTER TABLE risks ADD COLUMN new_p INTEGER",
+        ]:
+            col_name = col_sql.split("ADD COLUMN ")[1].split(" ")[0]
+            if col_name not in existing_cols:
+                conn.execute(col_sql)
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS history (
@@ -391,8 +440,8 @@ def init_db() -> None:
             seed = init_rows()
             conn.executemany(
                 """
-                INSERT INTO risks (code_id, poste, exposes, danger, risque, g, p)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO risks (code_id, poste, exposes, danger, risque, g, p, prevention, protection, new_g, new_p)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [
                     (
@@ -403,6 +452,10 @@ def init_db() -> None:
                         r["Risque"],
                         int(r["G"]),
                         int(r["P"]),
+                        r.get("Prévention", ""),
+                        r.get("Protection", ""),
+                        r.get("New G"),
+                        r.get("New P"),
                     )
                     for r in seed
                 ],
@@ -443,9 +496,16 @@ def set_setting(key: str, value: str) -> None:
 def load_risks_from_db() -> pd.DataFrame:
     with get_db_connection() as conn:
         rows = conn.execute(
-            "SELECT code_id, poste, exposes, danger, risque, g, p FROM risks ORDER BY id_row ASC"
+            """
+            SELECT code_id, poste, exposes, danger, risque, g, p,
+                   COALESCE(prevention, ''), COALESCE(protection, ''), new_g, new_p
+            FROM risks ORDER BY id_row ASC
+            """
         ).fetchall()
-    cols = ["ID", "Poste de travail", "Exposés", "Danger", "Risque", "G", "P"]
+    cols = [
+        "ID", "Poste de travail", "Exposés", "Danger", "Risque", "G", "P",
+        "Prévention", "Protection", "New G", "New P",
+    ]
     return pd.DataFrame(rows, columns=cols)
 
 
@@ -455,6 +515,8 @@ def save_risks_to_db(df: pd.DataFrame) -> None:
         if not df.empty:
             records = []
             for _, r in df.iterrows():
+                ng = pd.to_numeric(r.get("New G"), errors="coerce")
+                np_ = pd.to_numeric(r.get("New P"), errors="coerce")
                 records.append(
                     (
                         str(r.get("ID", "—")),
@@ -464,12 +526,16 @@ def save_risks_to_db(df: pd.DataFrame) -> None:
                         str(r.get("Risque", "—")),
                         int(pd.to_numeric(r.get("G", 1), errors="coerce") or 1),
                         int(pd.to_numeric(r.get("P", 1), errors="coerce") or 1),
+                        "" if pd.isna(r.get("Prévention")) else str(r.get("Prévention", "")),
+                        "" if pd.isna(r.get("Protection")) else str(r.get("Protection", "")),
+                        None if pd.isna(ng) else int(ng),
+                        None if pd.isna(np_) else int(np_),
                     )
                 )
             conn.executemany(
                 """
-                INSERT INTO risks (code_id, poste, exposes, danger, risque, g, p)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO risks (code_id, poste, exposes, danger, risque, g, p, prevention, protection, new_g, new_p)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 records,
             )
@@ -535,6 +601,10 @@ def enrich_df(df: pd.DataFrame, t: dict) -> pd.DataFrame:
         if col not in out.columns:
             out[col] = "—"
 
+    for col, default in [("Prévention", ""), ("Protection", ""), ("New G", None), ("New P", None)]:
+        if col not in out.columns:
+            out[col] = default
+
     out["Criticité (R)"] = out["G"] * out["P"]
     out["_coul_key"] = [
         classer_couleur_cle(r, g) for r, g in zip(out["Criticité (R)"], out["G"])
@@ -543,121 +613,27 @@ def enrich_df(df: pd.DataFrame, t: dict) -> pd.DataFrame:
     return out
 
 
-def build_recommendations(df: pd.DataFrame, lang: str, t: dict) -> pd.DataFrame:
-    rows = []
-    for _, r in df.sort_values(["Criticité (R)", "Exposés"], ascending=[False, False]).iterrows():
-        coul_key = r["_coul_key"]
-        exposes = int(r["Exposés"])
-        text_blob = f"{r['Danger']} {r['Risque']} {r['Poste de travail']}".lower()
-
-        if lang == "FR":
-            if coul_key == "Rouge":
-                prio = "🔴 Immédiate (Action urgente)"
-                strat = "Éliminer / Substituer à la source + Protection collective (EPC) prioritaire + Consignation"
-            elif coul_key == "Orange":
-                prio = "🟠 Court terme (Prioritaire)"
-                strat = "Combattre à la source + Protection collective (EPC) + EPI obligatoires"
-            elif coul_key == "Jaune":
-                prio = "🟡 Moyen terme (Planifiée)"
-                strat = "Améliorer l'organisation / EPC + Formation et port des EPI"
-            else:
-                prio = "🟢 Surveillance (Maintien)"
-                strat = "Maintenir les consignes de sécurité et vérifications périodiques"
-
-            if exposes >= 4 and coul_key in ("Rouge", "Orange", "Jaune"):
-                strat += " (Impact collectif élevé → privilégier EPC)"
-
-            moyens = []
-            if any(k in text_blob for k in ["soude", "acide", "chim", "solvant", "hexane", "corrosif"]):
-                moyens.append("EPC : Aspiration/ventilation, douche & rince-œil | EPI : Lunettes/visière, gants chimiques, tablier")
-            if any(k in text_blob for k in ["chaud", "therm", "vapeur", "brûlure", "200", "température"]):
-                moyens.append("EPC : Calorifugeage des conduites, écrans thermiques | EPI : Gants anti-chaleur, visière")
-            if any(k in text_blob for k in ["bruit", "db", "sonore", "surdité"]):
-                moyens.append("EPC : Capotage acoustique des machines | EPI : Casque ou bouchons antibruit")
-            if any(k in text_blob for k in ["huile", "gliss", "chute", "sol"]):
-                moyens.append("EPC : Bac de rétention, nettoyage immédiat, sol antidérapant | EPI : Chaussures S3 antidérapantes")
-            if any(k in text_blob for k in ["poussière", "fumée", "vapeur", "asphyx", "intox", "confin", "cuve"]):
-                moyens.append("EPC : Détecteur gaz/O2, ventilation forcée, permis de pénétrer | EPI : Masque respiratoire / ARI")
-            if any(k in text_blob for k in ["charge", "manutention", "tms", "cadence", "lombalgie"]):
-                moyens.append("EPC : Aide à la manutention (transpalette, palan), rotation de poste | Formation gestes & postures")
-            if not moyens:
-                moyens.append("EPC : Sécurisation / balisage de zone | EPI : Équipements standards adaptés + consignes")
-
-        elif lang == "EN":
-            if coul_key == "Rouge":
-                prio = "🔴 Immediate (Urgent action)"
-                strat = "Eliminate / Substitute at source + Priority Collective Protection (CPE) + Lockout"
-            elif coul_key == "Orange":
-                prio = "🟠 Short term (Priority)"
-                strat = "Control at source + Collective Protection (CPE) + Mandatory PPE"
-            elif coul_key == "Jaune":
-                prio = "🟡 Medium term (Planned)"
-                strat = "Organizational control / CPE + Training & PPE"
-            else:
-                prio = "🟢 Monitoring (Maintain)"
-                strat = "Maintain safety instructions and periodic checks"
-
-            if exposes >= 4 and coul_key in ("Rouge", "Orange", "Jaune"):
-                strat += " (High group exposure → prioritize CPE)"
-
-            moyens = []
-            if any(k in text_blob for k in ["soude", "acide", "chim", "solvant", "hexane", "caustic", "acid", "chem"]):
-                moyens.append("CPE: Local exhaust ventilation, eyewash & safety shower | PPE: Chemical goggles/shield, gloves, apron")
-            if any(k in text_blob for k in ["chaud", "therm", "vapeur", "brûlure", "hot", "steam", "burn"]):
-                moyens.append("CPE: Pipe insulation, thermal barriers | PPE: Heat-resistant gloves, face shield")
-            if any(k in text_blob for k in ["bruit", "db", "sonore", "noise", "hearing"]):
-                moyens.append("CPE: Acoustic enclosure | PPE: Earplugs or earmuffs")
-            if any(k in text_blob for k in ["huile", "gliss", "chute", "oil", "slip", "fall"]):
-                moyens.append("CPE: Drip trays, anti-slip flooring, immediate spill cleanup | PPE: Anti-slip safety shoes")
-            if any(k in text_blob for k in ["poussière", "vapeur", "asphyx", "intox", "confin", "dust", "gas"]):
-                moyens.append("CPE: Gas/O2 detector, forced ventilation, confined space permit | PPE: Respirator / SCBA")
-            if any(k in text_blob for k in ["charge", "manutention", "tms", "load", "ergonomic"]):
-                moyens.append("CPE: Lifting aids, job rotation | Ergonomics training")
-            if not moyens:
-                moyens.append("CPE: Machine guarding / area marking | PPE: Standard protective equipment + SOPs")
-
-        else:
-            if coul_key == "Rouge":
-                prio = "🔴 فوري (تدخل عاجل)"
-                strat = "الإزالة / التعويض من المصدر + أولوية الحماية الجماعية (EPC) + العزل"
-            elif coul_key == "Orange":
-                prio = "🟠 قصير المدى (أولوية)"
-                strat = "المكافحة من المصدر + الحماية الجماعية (EPC) + معدات الحماية الفردية (EPI)"
-            elif coul_key == "Jaune":
-                prio = "🟡 متوسط المدى (مخطط)"
-                strat = "تحسين التنظيم / الحماية الجماعية + التكوين ومعدات الحماية الفردية"
-            else:
-                prio = "🟢 مراقبة (متابعة)"
-                strat = "الحفاظ على تعليمات السلامة والفحوصات الدورية"
-
-            if exposes >= 4 and coul_key in ("Rouge", "Orange", "Jaune"):
-                strat += " (تعرض جماعي مرتفع ← أولوية للحماية الجماعية)"
-
-            moyens = []
-            if any(k in text_blob for k in ["soude", "acide", "chim", "solvant", "hexane", "كيميائ", "صودا"]):
-                moyens.append("جماعية: تهوية وشفط الأبخرة، دوش الطوارئ وغسل العين | فردية: نظارات/واقي وجه، قفازات كيميائية")
-            if any(k in text_blob for k in ["chaud", "therm", "vapeur", "brûlure", "ساخن", "حرار"]):
-                moyens.append("جماعية: عزل حراري للأنابيب، حواجز واقية | فردية: قفازات عازلة للحرارة، واقي وجه")
-            if any(k in text_blob for k in ["bruit", "db", "sonore", "ضجيج", "سمع"]):
-                moyens.append("جماعية: عزل صوتي للآلات | فردية: واقيات السمع")
-            if any(k in text_blob for k in ["huile", "gliss", "chute", "زيت", "انزلاق"]):
-                moyens.append("جماعية: أحواض تجميع الزيوت، أرضية مانعة للانزلاق | فردية: أحذية أمان مانعة للانزلاق")
-            if any(k in text_blob for k in ["poussière", "vapeur", "asphyx", "intox", "confin", "غبار", "تسمم"]):
-                moyens.append("جماعية: كاشف غازات، تهوية قسرية، تصريح دخول | فردية: قناع تنفسي")
-            if not moyens:
-                moyens.append("جماعية: تأمين المنطقة وتحديدها | فردية: معدات الحماية الفردية المناسبة + تعليمات")
-
-        rows.append(
-            {
-                t["reco_cols"]["ID"]: r["ID"],
-                t["reco_cols"]["Poste de travail"]: r["Poste de travail"],
-                t["reco_cols"]["Niveau"]: r["Couleur"],
-                t["reco_cols"]["Priorité"]: prio,
-                t["reco_cols"]["Stratégie"]: strat,
-                t["reco_cols"]["Moyens"]: " ; ".join(moyens),
-            }
-        )
-    return pd.DataFrame(rows)
+def get_prio(coul_key: str, lang: str) -> str:
+    if lang == "FR":
+        return {
+            "Rouge": "🔴 Immédiate (Action urgente)",
+            "Orange": "🟠 Court terme (Prioritaire)",
+            "Jaune": "🟡 Moyen terme (Planifiée)",
+            "Vert": "🟢 Surveillance (Maintien)",
+        }[coul_key]
+    if lang == "EN":
+        return {
+            "Rouge": "🔴 Immediate (Urgent action)",
+            "Orange": "🟠 Short term (Priority)",
+            "Jaune": "🟡 Medium term (Planned)",
+            "Vert": "🟢 Monitoring (Maintain)",
+        }[coul_key]
+    return {
+        "Rouge": "🔴 فوري (تدخل عاجل)",
+        "Orange": "🟠 قصير المدى (أولوية)",
+        "Jaune": "🟡 متوسط المدى (مخطط)",
+        "Vert": "🟢 مراقبة (متابعة)",
+    }[coul_key]
 
 
 def style_couleur_cell(val: str) -> str:
@@ -917,6 +893,10 @@ with st.sidebar:
                     "Risque": risque.strip(),
                     "G": int(gravite),
                     "P": int(proba),
+                    "Prévention": "",
+                    "Protection": "",
+                    "New G": None,
+                    "New P": None,
                 }
                 st.session_state.evrp_df = pd.concat(
                     [st.session_state.evrp_df, pd.DataFrame([new_row])],
@@ -1121,14 +1101,83 @@ if not df_full.empty:
     )
     st.altair_chart(bubble_chart, use_container_width=True)
 
-    # Guide d'aide au choix des méthodes de prévention et de protection
+    # Guide d'aide au choix des méthodes de prévention et de protection (saisie manuelle)
     st.markdown(f"### {t['reco_title']}")
     st.caption(t["reco_subtitle"])
-    reco_df = build_recommendations(df_full, st.session_state.lang, t)
-    st.dataframe(
-        reco_df.style.map(style_couleur_cell, subset=[t["reco_cols"]["Niveau"]]),
+
+    c_id = t["reco_cols"]["ID"]
+    c_poste = t["reco_cols"]["Poste de travail"]
+    c_niv = t["reco_cols"]["Niveau"]
+    c_prio = t["reco_cols"]["Priorité"]
+    c_prev = t["reco_cols"]["Stratégie"]
+    c_prot = t["reco_cols"]["Moyens"]
+    c_np = t["reco_cols"]["NewP"]
+    c_ng = t["reco_cols"]["NewG"]
+    c_nr = t["reco_cols"]["NewR"]
+
+    sorted_df = df_full.sort_values(["Criticité (R)", "Exposés"], ascending=[False, False])
+    reco_rows = []
+    for _, r in sorted_df.iterrows():
+        ng_val = pd.to_numeric(r.get("New G"), errors="coerce")
+        np_val = pd.to_numeric(r.get("New P"), errors="coerce")
+        # Nouvelle criticité calculée à partir des valeurs de réévaluation enregistrées
+        emoji_couleurs = {"Vert": "🟢", "Jaune": "🟡", "Orange": "🟠", "Rouge": "🔴"}
+        if pd.notna(ng_val) and pd.notna(np_val):
+            score = int(ng_val) * int(np_val)
+            couleur_key = classer_couleur_cle(score, int(ng_val))
+            nouvelle_criticite = f"{score} {emoji_couleurs.get(couleur_key, '⚪')}"
+        else:
+            nouvelle_criticite = "À renseigner"
+
+        reco_rows.append(
+            {
+                c_id: r["ID"],
+                c_poste: r["Poste de travail"],
+                c_niv: r["Couleur"],
+                c_prio: get_prio(r["_coul_key"], st.session_state.lang),
+                c_prev: "" if pd.isna(r.get("Prévention")) else str(r.get("Prévention", "")),
+                c_prot: "" if pd.isna(r.get("Protection")) else str(r.get("Protection", "")),
+                c_np: None if pd.isna(np_val) else int(np_val),
+                c_ng: None if pd.isna(ng_val) else int(ng_val),
+                c_nr: nouvelle_criticite,
+            }
+        )
+
+    reco_df = pd.DataFrame(reco_rows)
+
+    edited_reco = st.data_editor(
+        reco_df,
         use_container_width=True,
+        hide_index=True,
+        disabled=[c_id, c_poste, c_niv, c_prio, c_nr],
+        column_config={
+            c_prev: st.column_config.TextColumn(c_prev, width="large"),
+            c_prot: st.column_config.TextColumn(c_prot, width="large"),
+            c_np: st.column_config.NumberColumn(c_np, min_value=1, max_value=4, step=1),
+            c_ng: st.column_config.NumberColumn(c_ng, min_value=1, max_value=4, step=1),
+            c_nr: st.column_config.TextColumn(c_nr),
+        },
+        key="reco_editor",
     )
+
+    if st.button(t["save_reco_btn"], key="save_reco_btn"):
+        base_df = st.session_state.evrp_df.copy()
+        for col, default in [("Prévention", ""), ("Protection", ""), ("New G", None), ("New P", None)]:
+            if col not in base_df.columns:
+                base_df[col] = default
+
+        for _, row_ed in edited_reco.iterrows():
+            mask = base_df["ID"] == row_ed[c_id]
+            base_df.loc[mask, "Prévention"] = "" if pd.isna(row_ed[c_prev]) else str(row_ed[c_prev])
+            base_df.loc[mask, "Protection"] = "" if pd.isna(row_ed[c_prot]) else str(row_ed[c_prot])
+            base_df.loc[mask, "New P"] = None if pd.isna(row_ed[c_np]) else int(row_ed[c_np])
+            base_df.loc[mask, "New G"] = None if pd.isna(row_ed[c_ng]) else int(row_ed[c_ng])
+
+        st.session_state.evrp_df = base_df
+        save_risks_to_db(base_df)
+        log_change("Prévention / Protection", "Mise à jour manuelle des mesures et de la nouvelle criticité")
+        st.success(t["edit_ok"])
+        st.rerun()
 else:
     st.info(t["chart_empty"])
 
